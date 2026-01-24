@@ -1,148 +1,285 @@
-# Website môn Công nghệ phần mềm nhóm 6
+# 📚 Library Management System
 
-# Dự án Quản Lý Thư Viện
+Hệ thống quản lý thư viện xây dựng trên Laravel 12, áp dụng kiến trúc MVC chuẩn và tuân thủ Laravel Request Lifecycle.
 
-## Mục đích dự án
-Xây dựng hệ thống **quản lý thư viện** cho phép:
-
-Người dùng (độc giả): 
-- Đăng ký tài khoản, 
-- Tra cứu sách
-- Mượn – trả trực tuyến
-- Xem lịch sử mượn 
-- Đặt chỗ sách.
-
-Quản trị viên: 
-- quản lý sách.
-- Quản lý danh mục.
-- Quản lý độc giả.
-- Quản lý tình trạng mượn/trả. 
-- Quản lý xử lý phạt.
-
-Dự án được phát triển trong khuôn khổ môn học **Công nghệ phần mềm**, với mục tiêu thực hành quy trình phát triển ứng dụng web theo mô hình MVC.
-
-
-## Công nghệ sử dụng (Tech Stack)
-
-- **Ngôn ngữ**: PHP (Framework Laravel) 
-- **Giao diện**: HTML, CSS, JavaScript 
-- **Cơ sở dữ liệu**: MySQL (qua XAMPP) 
-- **Máy chủ phát triển**: XAMPP tích hợp Apache + MySQL
-- **Trình quản lý thư viện**: PHP: Composer 
-- **Quản lý phiên bản**: Git & GitHub 
-- **IDE khuyến nghị**: VS Code / PhpStorm 
-
-## Hướng dẫn cài đặt nhanh (Local setup)
-
-### 1️⃣ Cài đặt môi trường
-- Cài XAMPP (phiên bản >= 8.0).
-    https://www.apachefriends.org/download.html
-    → Khởi động Apache và MySQL trong XAMPP Control Panel.
-
-- Cài Composer (quản lý thư viện PHP).
-    https://getcomposer.org/download/
-
-- Đảm bảo PHP có trong biến môi trường (`php -v` hoạt động được trong terminal).
-
-### 2️⃣ Quy trình làm việc từng thành viên
-
-#### 🔹 Bước 1: Clone dự án về
-
-```bash
-git clone https://github.com/PHAMNGOCCHANVU/library-management-group-6.git
-
-cd <library-management-group-6>
-````
-
-#### 🔹 Bước 2: Tạo nhánh riêng để làm việc
-
-```bash
-git checkout -b home
-```
-
-#### 🔹 Bước 3: Làm việc, chỉnh sửa, thêm code
-
-Thêm file HTML, CSS, JS... vào thư mục.
-
-#### 🔹 Bước 4: Commit thay đổi
-
-```bash
-git add .
-git commit -m "Thêm giao diện trang home"
-```
-
-#### 🔹 Bước 5: Push nhánh lên GitHub
-
-```bash
-git push origin home
-```
 ---
 
-### 3️⃣ Cài đặt thư viện Laravel
+## 1. Giới thiệu dự án
+
+Hệ thống quản lý thư viện cho phép:
+- **Reader (Người đọc):** Tìm kiếm sách, gửi yêu cầu mượn/trả, đặt chỗ sách đang hết, theo dõi lịch sử và thanh toán phạt
+- **Admin (Quản trị viên):** Quản lý sách, danh mục, độc giả, duyệt mượn/trả, xử lý phạt
+
+**Phạm vi dự án:**
+- Đồ án học phần, được refactor theo chuẩn Laravel Request Lifecycle
+- Mục tiêu: Đạt chuẩn PHP Internship / Junior Backend
+- Không phải production-scale, nhưng code maintainable và có thể mở rộng
+
+---
+
+## 2. Tính năng chính
+
+### Reader
+| Tính năng | Mô tả |
+|-----------|-------|
+| Mượn sách | Gửi yêu cầu mượn → Admin duyệt → Trừ số lượng kho |
+| Trả sách | Gửi yêu cầu trả → Tính phạt tự động nếu trễ hạn → Admin duyệt |
+| Đặt chỗ | Sách hết → Đặt chỗ vào hàng đợi → Thông báo khi có sách |
+| Thanh toán phạt | Xem chi tiết phạt, gửi yêu cầu thanh toán |
+| Lịch sử | Xem toàn bộ lịch sử mượn/trả/đặt chỗ |
+
+### Admin
+| Tính năng | Mô tả |
+|-----------|-------|
+| Quản lý sách | CRUD sách, upload ảnh bìa, cập nhật số lượng |
+| Quản lý danh mục | CRUD danh mục sách |
+| Quản lý độc giả | Xem, sửa, reset mật khẩu, export Excel |
+| Duyệt mượn/trả | Approve/Reject yêu cầu mượn và trả sách |
+| Quản lý phạt | Duyệt thanh toán, từ chối phiếu phạt |
+
+### Hệ thống
+- **Phân quyền:** 2 role (admin / reader) xử lý qua middleware
+- **Thông báo:** Tự động gửi notification khi có sự kiện (mượn/trả/phạt/đặt chỗ)
+
+---
+
+## 3. Kiến trúc & Tư duy kỹ thuật
+
+### Mô hình: Laravel Monolith (MVC + Middleware)
+
+```
+Request → Routing → Middleware Chain → Controller → Model → View/JSON
+```
+
+### Request Lifecycle áp dụng
+
+| Layer | Vai trò | Thực hiện trong dự án |
+|-------|---------|----------------------|
+| **Routing** | Định tuyến URI → Controller | `routes/web.php` - phân tách rõ public/user/admin routes |
+| **Middleware** | Authentication & Authorization | `auth` → `role:reader/admin` → `valid.user` |
+| **Controller** | Orchestration only | Không chứa business logic, chỉ điều phối |
+| **Model** | Business logic & Data access | Eloquent ORM, relationships, accessors |
+| **View** | Render data đã chuẩn bị | Blade templates, không query DB |
+
+### Nguyên tắc đã áp dụng
+
+- ✅ **Controller chỉ orchestration** - Không chứa business rules
+- ✅ **Middleware xử lý validation chung** - `EnsureValidNguoiDung` loại bỏ duplicate `instanceof` checks
+- ✅ **Business rules tập trung** - Model methods + `config/library.php`
+- ✅ **Không query DB trong View** - Sử dụng Model Accessors
+- ✅ **Config-driven values** - Các giá trị nghiệp vụ đọc từ config
+
+---
+
+## 4. Business Logic đáng chú ý
+
+### 4.1 Giới hạn số sách mượn tối đa
+```php
+// config/library.php
+'max_books_per_user' => 5,
+
+// BorrowController - Check trước khi tạo phiếu mượn
+if ($currentBorrows >= config('library.max_books_per_user', 5)) {
+    return response()->json(['message' => 'Đã mượn tối đa số sách cho phép']);
+}
+```
+
+### 4.2 Kiểm tra phạt chưa thanh toán
+```php
+$hasUnpaidPhat = Phat::where('idNguoiDung', $userId)
+    ->where('trangThaiThanhToan', '!=', 'paid')
+    ->exists();
+
+if ($hasUnpaidPhat) {
+    // Không cho mượn sách mới
+}
+```
+
+### 4.3 Tính phạt trễ hạn
+```php
+// Model Phat - Centralized calculation
+public static function calculateFine(Carbon $dueDate, Carbon $returnDate): array
+{
+    $daysLate = $returnDate->gt($dueDate) 
+        ? (int) ceil($dueDate->diffInHours($returnDate) / 24) 
+        : 0;
+    
+    return [
+        'soNgayTre' => $daysLate,
+        'soTienPhat' => $daysLate * config('library.fine_per_day', 5000)
+    ];
+}
+```
+
+### 4.4 Queue đặt chỗ + Recalculate khi hủy
+```php
+// Khi user hủy đặt chỗ → Cập nhật lại thứ tự hàng đợi
+DatCho::where('idSach', $idSach)
+    ->where('status', 'active')
+    ->orderBy('ngayDat')
+    ->get()
+    ->each(function ($item, $index) {
+        $item->update(['queueOrder' => $index + 1]);
+    });
+```
+
+### 4.5 Transaction cho thao tác ghi nhiều bảng
+```php
+DB::transaction(function () use ($userId, $idSach, ...) {
+    $phieuMuon = PhieuMuon::create([...]);
+    PhieuMuonChiTiet::create([...]);
+    ThongBao::create([...]);
+});
+```
+
+---
+
+## 5. Hiệu năng & Clean Code
+
+| Kỹ thuật | Áp dụng |
+|----------|---------|
+| **Pagination** | Tất cả list endpoints sử dụng `->paginate()` với config |
+| **Eager Loading** | `->with('sach', 'phieuMuon.nguoiDung')` tránh N+1 queries |
+| **100% Eloquent** | Không sử dụng `DB::table()` trong codebase |
+| **Model Accessors** | `getStatusKeyAttribute()`, `getFormattedBorrowDateAttribute()` |
+| **Blade Components** | `<x-status-badge :status="..." />` |
+| **Config tập trung** | `config/library.php` chứa tất cả giá trị nghiệp vụ |
+
+### Config nghiệp vụ (`config/library.php`)
+```php
+return [
+    'fine_per_day' => 5000,           // VNĐ
+    'max_borrow_days' => 14,          // Ngày
+    'reservation_expire_days' => 14,  // Ngày
+    'max_books_per_user' => 5,        // Cuốn
+    
+    'pagination' => [
+        'books' => 20,
+        'readers' => 25,
+        'borrow_history' => 15,
+    ],
+];
+```
+
+---
+
+## 6. Công nghệ sử dụng
+
+| Thành phần | Công nghệ |
+|------------|-----------|
+| Backend | PHP 8.x, Laravel 12 |
+| Database | MySQL 8.x |
+| Frontend | Blade Templates, CSS |
+| Web Server | Nginx + PHP-FPM |
+| Server | Ubuntu 24.04 VPS |
+| Version Control | Git |
+
+---
+
+## 7. Hướng dẫn cài đặt & Chạy local
+
+### Yêu cầu
+- PHP >= 8.2
+- Composer
+- MySQL >= 8.0
+- Node.js (optional, cho assets)
+
+### Các bước
 
 ```bash
+# Clone repository
+git clone <repo-url>
+cd library-management-group-6
+
+# Cài đặt dependencies
 composer install
-```
 
-### 4️⃣ Tạo file môi trường
-
-```bash
+# Cấu hình environment
 cp .env.example .env
-```
-
-Sau đó mở file `.env` và chỉnh các thông tin kết nối MySQL:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=quanly_thuvien
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-### 5️⃣ Tạo khóa ứng dụng
-
-```bash
 php artisan key:generate
-```
 
-### 6️⃣ Tạo cơ sở dữ liệu
+# Cấu hình database trong .env
+DB_DATABASE=library_db
+DB_USERNAME=root
+DB_PASSWORD=your_password
 
-* Mở **phpMyAdmin** tại `http://localhost/phpmyadmin`
-* Tạo database có tên: `quanly_thuvien`
-* Nếu có file `database.sql`, import file này vào.
-
-Hoặc nếu dùng Migration:
-
-```bash
+# Chạy migrations và seeders
 php artisan migrate
-```
+php artisan db:seed
 
-### 7️⃣ Chạy ứng dụng
-
-```bash
+# Chạy development server
 php artisan serve
 ```
 
-Ứng dụng sẽ chạy tại:
-    [http://127.0.0.1:8000](http://127.0.0.1:8000)
+Truy cập: `http://localhost:8000`
 
 ---
 
-## Ghi chú cho nhóm phát triển
+## 8. Triển khai (Deployment)
 
-* Không push file `.env` hoặc thư mục `/vendor`.
-* Khi cập nhật cơ sở dữ liệu, export lại `database.sql` hoặc cập nhật migration tương ứng.
-* Commit code rõ ràng theo chức năng (ví dụ: `feat: thêm chức năng mượn sách`).
+Dự án được deploy trên VPS Ubuntu 24.04:
+
+| Thành phần | Cấu hình |
+|------------|----------|
+| Web Server | Nginx reverse proxy |
+| PHP | PHP 8.2-FPM |
+| Database | MySQL 8.0 |
+| SSL | Let's Encrypt (HTTPS) |
+| Process Manager | Systemd |
+
+**Quy trình deploy:**
+1. Pull code từ Git
+2. `composer install --no-dev`
+3. `php artisan migrate --force`
+4. `php artisan config:cache`
+5. `php artisan route:cache`
+6. Restart PHP-FPM
 
 ---
 
-## Thành viên nhóm
+## 9. Trạng thái dự án
 
-- 49.01.103.002 - Dương Thị Hoài Anh
-- 49.01.103.003 - Long Triều Anh
-- 49.01.103.034 - Nguyễn Thị Thu Hương
-- 49.01.103.065 - Đặng Minh Phúc
-- 49.01.103.178 - Phạm Ngọc Chấn Vũ
+| Tiêu chí | Trạng thái |
+|----------|------------|
+| Tính năng core | ✅ Hoàn thành |
+| Business logic | ✅ Đầy đủ, nhất quán |
+| Code quality | ✅ Junior-ready |
+| Documentation | ✅ README + code comments |
+| Tests | ⚠️ Chưa có (out of scope) |
+| Production-ready | ⚠️ Cần thêm monitoring, logging |
+
+**Đánh giá:** Đạt chuẩn PHP Internship / Junior Backend
+
+---
+
+## 10. Ghi chú cho nhà tuyển dụng
+
+### Quá trình phát triển
+Dự án được phát triển qua 2 giai đoạn:
+1. **Giai đoạn 1:** Đồ án học phần - ưu tiên "chạy được + đủ chức năng"
+2. **Giai đoạn 2:** Refactor theo Laravel Request Lifecycle - đạt chuẩn Junior
+
+### Những điểm đã cải thiện
+- Loại bỏ duplicate validation (instanceof checks) → Middleware
+- Thống nhất 100% Eloquent ORM (không còn DB::table)
+- Business rules tập trung vào Model + Config
+- Pagination cho tất cả list endpoints
+- Transaction cho multi-table writes
+- Eager loading tránh N+1 queries
+
+### Sẵn sàng giải thích
+- Kiến trúc Laravel Request Lifecycle
+- Quyết định kỹ thuật: tại sao dùng Middleware thay vì check trong Controller
+- Business logic: flow mượn/trả/phạt/đặt chỗ
+- Trade-offs: những gì simplified cho scope internship
+
+---
+
+## Liên hệ
+
+- **Email:** [ngocchanvupham@gmail.com]
+- **GitHub:** [PHAMNGOCCHANVU]
+
+---
+
 
