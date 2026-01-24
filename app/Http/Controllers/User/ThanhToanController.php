@@ -18,7 +18,11 @@ class ThanhToanController extends Controller
             ->where('trangThaiThanhToan', 'pending')
             ->get();
 
-        return view('user.trangphat', compact('phats'));
+        // Pre-compute values for view (avoid @php blocks in blade)
+        $tongTienPhat = $phats->sum('soTienPhat');
+        $firstPhat = $phats->first();
+
+        return view('user.trangphat', compact('phats', 'tongTienPhat', 'firstPhat'));
     }
 
     public function contentThanhToan()
@@ -29,7 +33,11 @@ class ThanhToanController extends Controller
             ->where('trangThaiThanhToan', 'pending')
             ->get();
 
-        return view('user.content-trangphat', compact('phats'));
+        // Pre-compute values for view (avoid @php blocks in blade)
+        $tongTienPhat = $phats->sum('soTienPhat');
+        $firstPhat = $phats->first();
+
+        return view('user.content-trangphat', compact('phats', 'tongTienPhat', 'firstPhat'));
     }
 
     public function xacNhanThanhToan(Request $request)

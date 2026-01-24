@@ -47,10 +47,6 @@
             <div class="text-wrapper-10">Dự kiến có sách: {{ \Carbon\Carbon::parse($datCho->thoiGianHetHan)->format('d/m/Y') }}</div>
           </div>
 
-          @php
-          $status = $datCho->status;
-          @endphp
-
           <div class="rectangle-8"></div>
           <div class="text-wrapper-12 vi-tri-hang-cho">
             Vị trí {{ $datCho->queueOrder }} trong hàng chờ
@@ -58,14 +54,15 @@
 
 
           <div class="group-chung-lenh-dat-cho">
-            @if($status == 'active')
+            {{-- Accessing status directly without @php block --}}
+            @if($datCho->status == 'active')
             <div class="rectangle-23 rectangle-dang-cho">
               <img class="icon-thoi-gian" src="{{ asset('images/iconstack.io - (Time).png') }}" />
               <div class="text-wrapper-23">
                 <p class="text-wrapper-dang-cho">Đang chờ</p>
               </div>
             </div>
-            @elseif($status == 'approved')
+            @elseif($datCho->status == 'approved')
             <div class="rectangle-23 rectangle-muon-ngay">
               <img class="icon-thoi-gian" src="{{ asset('images/iconstack.io - (Book) - white.png') }}" />
               <div class="text-wrapper-23">

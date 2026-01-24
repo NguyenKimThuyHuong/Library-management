@@ -3,31 +3,31 @@
 namespace App\Http\Controllers\User;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\Sach;
 
 class SearchBookController extends Controller
 {
     public function index(Request $request)
     {
-        $query = DB::table('sach')
-            ->join('danh_muc', 'sach.idDanhMuc', '=', 'danh_muc.idDanhMuc')
-            ->select('sach.*', 'danh_muc.tenDanhMuc');
+        $query = Sach::with('danhMuc');
 
         if ($request->filled('q')) {
             $search = $request->q;
             $query->where(function($q) use ($search) {
-                $q->where('sach.tenSach', 'like', "%{$search}%")
-                  ->orWhere('sach.tacGia', 'like', "%{$search}%");
+                $q->where('tenSach', 'like', "%{$search}%")
+                  ->orWhere('tacGia', 'like', "%{$search}%");
             });
         }
 
         if ($request->filled('category')) {
-            $query->where('sach.idDanhMuc', $request->category);
+            $query->where('idDanhMuc', $request->category);
         }
 
-        $books = $query->orderBy('tenSach', 'asc')->get();
+        // Issue #3 fix: Pagination instead of get()
+        $books = $query->orderBy('tenSach', 'asc')->paginate(12);
 
+        // $categories is provided by View Composer
         return view('user.search-book-user', compact('books'));
     }
 }

@@ -12,20 +12,24 @@ use App\Models\Sach;
 use App\Models\PhieuMuon;
 use App\Models\PhieuMuonChiTiet;
 use App\Models\DatCho;
-use App\Models\NguoiDung;
+use App\Models\Phat;
+use App\Models\PhieuTra;
 use Illuminate\Support\Facades\Log;
 
-
+/**
+ * BorrowController - Refactored Round 2
+ * 
+ * Changes:
+ * - Removed all instanceof NguoiDung checks (handled by valid.user middleware)
+ * - Replaced DB::table() with Eloquent Models
+ * - Uses config('library.*') for business constants
+ */
 class BorrowController extends Controller
 {
     public function index(Request $request)
     {
         $activeTab = $request->query('tab', 'sachdangmuon');
         $user = Auth::user();
-
-        if (!($user instanceof NguoiDung)) {
-            abort(403, "Người dùng hiện tại không hợp lệ hoặc chưa đăng nhập đúng.");
-        }
 
         $muonChiTiets = $muonChiTietsMoi = $datChos = collect();
 
@@ -49,19 +53,18 @@ class BorrowController extends Controller
 
         return view('user.trangmuontra(sachdangmuon)', [
             'activeTab' => $activeTab,
-            'muonChiTiets' => $muonChiTiets,   // thêm dòng này
+            'muonChiTiets' => $muonChiTiets,
             'muonChiTietsMoi' => $muonChiTietsMoi,
             'datChos' => $datChos
         ]);
     }
 
-    // Nội dung tab Sách đang mượn (AJAX)
+    /**
+     * Nội dung tab Sách đang mượn (AJAX)
+     */
     public function contentSachdangMuon()
     {
         $user = Auth::user();
-        if (!($user instanceof NguoiDung)) {
-            abort(403, "Người dùng hiện tại không hợp lệ hoặc chưa đăng nhập đúng.");
-        }
 
         $muonChiTiets = $user->muonChiTiets()
             ->where('phieu_muon_chi_tiet.trangThaiCT', 'approved')
@@ -70,39 +73,34 @@ class BorrowController extends Controller
             ->get();
 
         $soSachDangMuon = $muonChiTiets->count();
-
         $activeTab = 'sachdangmuon';
         $books = collect();
+
         return view('user.content-mtra-sachdangmuon', compact('muonChiTiets', 'soSachDangMuon', 'activeTab', 'books'));
     }
 
+    /**
+     * Nội dung tab Mượn sách mới (AJAX)
+     */
     public function contentMuonSachMoi()
     {
-        $user = Auth::user();
-        if (!($user instanceof NguoiDung)) {
-            abort(403, "Người dùng không hợp lệ.");
-        }
-
-        $books = Sach::where('trangThai', 'available')->get();
+        $books = Sach::where('trangThai', 'available')
+            ->paginate(config('library.pagination.search_results', 12));
 
         $activeTab = 'muonsachmoi';
         return view('user.content-mtra-muonsachmoi', compact('books', 'activeTab'));
     }
 
-
+    /**
+     * Action trả sách
+     */
     public function returnBook($idChiTiet)
     {
         $user = Auth::user();
 
-        if (!($user instanceof NguoiDung)) {
-            return response()->json(['message' => 'Người dùng không hợp lệ hoặc chưa đăng nhập.'], 403);
-        }
-
         $chiTiet = PhieuMuonChiTiet::with(['sach', 'phieuMuon'])
             ->where('idPhieuMuonChiTiet', $idChiTiet)
-            ->whereHas('phieuMuon', function ($query) use ($user) {
-                $query->where('idNguoiDung', $user->idNguoiDung);
-            })
+            ->whereHas('phieuMuon', fn($q) => $q->where('idNguoiDung', $user->idNguoiDung))
             ->first();
 
         if (!$chiTiet) {
@@ -113,32 +111,32 @@ class BorrowController extends Controller
         $dueDate = Carbon::parse($chiTiet->due_date);
         $borrowDate = Carbon::parse($chiTiet->borrow_date);
 
-        if ($returnDate->gt($dueDate)) {
-            $soNgayTre = ceil($dueDate->diffInHours($returnDate) / 24);
-            $soTienPhat = $soNgayTre * 5000;
+        // Calculate fine using Model method
+        $phat = null;
+        $fineData = Phat::calculateFine($dueDate, $returnDate);
 
-            $phat = \App\Models\Phat::create([
+        if ($fineData['soNgayTre'] > 0) {
+            $phat = Phat::create([
                 'idPhieuMuonChiTiet' => $chiTiet->idPhieuMuonChiTiet,
                 'idNguoiDung' => $user->idNguoiDung,
-                'soNgayTre' => $soNgayTre,
-                'soTienPhat' => $soTienPhat,
+                'soNgayTre' => $fineData['soNgayTre'],
+                'soTienPhat' => $fineData['soTienPhat'],
                 'trangThaiThanhToan' => 'pending',
-                'ghiChu' => "Trả sách muộn {$soNgayTre} ngày."
+                'ghiChu' => "Trả sách muộn {$fineData['soNgayTre']} ngày."
             ]);
 
-            Log::info("📘 Tạo phiếu phạt:", $phat->toArray());
+            Log::info("Tạo phiếu phạt:", $phat->toArray());
 
             ThongBao::create([
                 'idNguoiDung' => $user->idNguoiDung,
                 'idSach' => $chiTiet->idSach,
                 'loaiThongBao' => "Phạt trễ hạn",
-                'noiDung' => "Bạn bị phạt {$soTienPhat} VNĐ vì trả sách '{$chiTiet->sach->tenSach}' trễ {$soNgayTre} ngày.",
+                'noiDung' => "Bạn bị phạt {$fineData['soTienPhat']} VNĐ vì trả sách '{$chiTiet->sach->tenSach}' trễ {$fineData['soNgayTre']} ngày.",
                 'thoiGianGui' => now(),
                 'trangThai' => 'unread'
             ]);
         }
 
-        // --- Cập nhật chi tiết phiếu mượn ---
         try {
             $chiTiet->update([
                 'trangThaiCT' => 'pending',
@@ -150,7 +148,7 @@ class BorrowController extends Controller
             return response()->json(['message' => 'Có lỗi xảy ra khi trả sách'], 500);
         }
 
-        $phieuTra = \App\Models\PhieuTra::create([
+        $phieuTra = PhieuTra::create([
             'idPhieuMuonChiTiet' => $chiTiet->idPhieuMuonChiTiet,
             'idNguoiDung' => $user->idNguoiDung,
             'idSach' => $chiTiet->idSach,
@@ -163,7 +161,6 @@ class BorrowController extends Controller
 
         Log::info("📗 Tạo phiếu trả:", $phieuTra->toArray());
 
-        // --- Thông báo ---
         ThongBao::create([
             'idNguoiDung' => $user->idNguoiDung,
             'idSach' => $chiTiet->idSach,
@@ -183,18 +180,12 @@ class BorrowController extends Controller
         ]);
     }
 
-
-
-
-
-    // Nội dung tab Đặt chỗ (AJAX)
+    /**
+     * Nội dung tab Đặt chỗ (AJAX)
+     */
     public function contentDatCho()
     {
         $user = Auth::user();
-        if (!($user instanceof NguoiDung)) {
-            abort(403, "Người dùng hiện tại không hợp lệ hoặc chưa đăng nhập đúng.");
-        }
-
         $datChos = $user->datChos()->with('sach')->get();
 
         return view('user.content-datcho', [
@@ -203,13 +194,16 @@ class BorrowController extends Controller
         ]);
     }
 
-    // Action mượn sách
+    /**
+     * Action mượn sách - Uses Eloquent instead of DB::table()
+     */
     public function borrow($idSach)
     {
         $user = Auth::user();
         $userId = $user->idNguoiDung;
 
-        $hasUnpaidPhat = \App\Models\Phat::where('idNguoiDung', $userId)
+        // Check unpaid fines
+        $hasUnpaidPhat = Phat::where('idNguoiDung', $userId)
             ->where('trangThaiThanhToan', '!=', 'paid')
             ->exists();
 
@@ -220,9 +214,9 @@ class BorrowController extends Controller
             ]);
         }
 
-        $alreadyBorrowed = PhieuMuonChiTiet::whereHas('phieuMuon', function ($q) use ($userId) {
-            $q->where('idNguoiDung', $userId);
-        })->where('idSach', $idSach)
+        // Check already borrowed
+        $alreadyBorrowed = PhieuMuonChiTiet::whereHas('phieuMuon', fn($q) => $q->where('idNguoiDung', $userId))
+            ->where('idSach', $idSach)
             ->whereIn('trangThaiCT', ['pending', 'approved'])
             ->where('ghiChu', 'borrow')
             ->whereNull('return_date')
@@ -235,36 +229,49 @@ class BorrowController extends Controller
             ]);
         }
 
+        // Check max books per user
+        $currentBorrows = PhieuMuonChiTiet::whereHas('phieuMuon', fn($q) => $q->where('idNguoiDung', $userId))
+            ->where('trangThaiCT', 'approved')
+            ->where('ghiChu', 'borrow')
+            ->whereNull('return_date')
+            ->count();
+
+        $maxBooks = config('library.max_books_per_user', 5);
+        if ($currentBorrows >= $maxBooks) {
+            return response()->json([
+                'success' => false,
+                'message' => "❌ Bạn đã mượn tối đa {$maxBooks} cuốn sách. Vui lòng trả sách trước khi mượn thêm."
+            ]);
+        }
+
         $today = Carbon::today();
-        $dueDate = $today->copy()->addDays(14);
+        $dueDate = $today->copy()->addDays(config('library.max_borrow_days', 14));
 
         DB::transaction(function () use ($userId, $idSach, $today, $dueDate, $user) {
-            $phieuMuonId = DB::table('phieu_muon')->insertGetId([
+            // Create PhieuMuon using Eloquent
+            $phieuMuon = PhieuMuon::create([
                 'idNguoiDung' => $userId,
                 'ngayMuon' => $today,
                 'hanTra' => $dueDate,
                 'trangThai' => 'pending',
                 'ghiChu' => "Phiếu mượn của {$user->hoTen}",
-                'created_at' => now(),
-                'updated_at' => now()
             ]);
 
-            DB::table('phieu_muon_chi_tiet')->insert([
-                'idPhieuMuon' => $phieuMuonId,
+            // Create PhieuMuonChiTiet using Eloquent
+            PhieuMuonChiTiet::create([
+                'idPhieuMuon' => $phieuMuon->idPhieuMuon,
                 'idSach' => $idSach,
                 'borrow_date' => $today,
                 'due_date' => $dueDate,
                 'trangThaiCT' => 'pending',
                 'ghiChu' => 'borrow',
-                'created_at' => now(),
-                'updated_at' => now()
             ]);
 
             $sach = Sach::find($idSach);
             ThongBao::create([
                 'idNguoiDung' => $userId,
                 'idSach' => $idSach,
-                'idPhieuMuon' => $phieuMuonId,
+                'idPhieuMuon' => $phieuMuon->idPhieuMuon,
                 'loaiThongBao' => 'borrow',
                 'noiDung' => "Yêu cầu mượn sách {$sach->tenSach} đã được gửi, vui lòng chờ quản trị viên duyệt",
                 'thoiGianGui' => now(),
@@ -278,15 +285,17 @@ class BorrowController extends Controller
         ]);
     }
 
-    // Action đặt chỗ
+    /**
+     * Action đặt chỗ - Uses Eloquent instead of DB::table()
+     */
     public function reserve($idSach)
     {
         $user = Auth::user();
         $userId = $user->idNguoiDung;
         $today = Carbon::today();
 
-        $alreadyReserved = DB::table('dat_cho')
-            ->where('idNguoiDung', $userId)
+        // Check already reserved using Eloquent
+        $alreadyReserved = DatCho::where('idNguoiDung', $userId)
             ->where('idSach', $idSach)
             ->where('status', 'active')
             ->exists();
@@ -298,30 +307,31 @@ class BorrowController extends Controller
             ]);
         }
 
-        $queueOrder = DB::table('dat_cho')->where('idSach', $idSach)->count() + 1;
-        $expireDate = $today->copy()->addDays(14);
+        $queueOrder = DatCho::where('idSach', $idSach)->count() + 1;
+        $expireDate = $today->copy()->addDays(config('library.reservation_expire_days', 14));
 
-        $datChoId = DB::table('dat_cho')->insertGetId([
-            'idNguoiDung' => $userId,
-            'idSach' => $idSach,
-            'ngayDat' => $today,
-            'queueOrder' => $queueOrder,
-            'status' => 'active',
-            'thoiGianHetHan' => $expireDate,
-            'created_at' => now(),
-            'updated_at' => now()
-        ]);
+        DB::transaction(function () use ($userId, $idSach, $today, $queueOrder, $expireDate) {
+            // Create DatCho using Eloquent
+            $datCho = DatCho::create([
+                'idNguoiDung' => $userId,
+                'idSach' => $idSach,
+                'ngayDat' => $today,
+                'queueOrder' => $queueOrder,
+                'status' => 'active',
+                'thoiGianHetHan' => $expireDate,
+            ]);
 
-        $sach = Sach::find($idSach);
-        ThongBao::create([
-            'idNguoiDung' => $userId,
-            'idSach' => $idSach,
-            'idDatCho' => $datChoId,
-            'loaiThongBao' => 'reserve',
-            'noiDung' => "Bạn đã đặt chỗ sách {$sach->tenSach} thành công! Hết hạn: {$expireDate->format('d/m/Y')}",
-            'thoiGianGui' => now(),
-            'trangThai' => 'unread'
-        ]);
+            $sach = Sach::find($idSach);
+            ThongBao::create([
+                'idNguoiDung' => $userId,
+                'idSach' => $idSach,
+                'idDatCho' => $datCho->idDatCho,
+                'loaiThongBao' => 'reserve',
+                'noiDung' => "Bạn đã đặt chỗ sách {$sach->tenSach} thành công! Hết hạn: {$expireDate->format('d/m/Y')}",
+                'thoiGianGui' => now(),
+                'trangThai' => 'unread'
+            ]);
+        });
 
         return response()->json([
             'success' => true,

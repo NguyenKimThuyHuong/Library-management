@@ -76,27 +76,13 @@
             </div>
         </div>
 
-        {{-- resources/views/user/content-lsmn-tratre.blade.php --}}
+        {{-- Danh sách sách trả trễ - Using Model accessors --}}
         <div class="group-ngoai-khoi-sach">
             <div class="group-khoi-sach">
 
                 @forelse ($muonChiTiets as $chiTiet)
-                @php
-                $dueDate = \Carbon\Carbon::parse($chiTiet->due_date);
-                $returnDate = $chiTiet->return_date ? \Carbon\Carbon::parse($chiTiet->return_date) : null;
-
-                $isReturnedLate = (
-                $chiTiet->trangThaiCT === 'approved' &&
-                $chiTiet->ghiChu === 'return' &&
-                $returnDate &&
-                $returnDate->gt($dueDate)
-                );
-
-                $soNgayTre = $isReturnedLate ? ceil($dueDate->diffInHours($returnDate) / 24) : 0;
-                $soTienPhat = $chiTiet->phats->sum('soTienPhat');
-                @endphp
-
-                @if($isReturnedLate)
+                {{-- Filter using model accessor instead of @php block --}}
+                @if($chiTiet->is_returned_late)
                 <div class="khung-chung-sach-lch">
                     <div class="khung-anh-sach-lch">
                         <img class="image"
@@ -105,19 +91,15 @@
                     </div>
                     <div class="khung-chu-sach-lch">
                         <div class="text-wrapper-7">
-                            Ngày mượn: {{ \Carbon\Carbon::parse($chiTiet->borrow_date)->format('d/m/Y') }}
+                            Ngày mượn: {{ $chiTiet->formatted_borrow_date }}
                         </div>
                         <div class="text-wrapper-8">{{ $chiTiet->sach->tenSach }}</div>
                         <div class="text-wrapper-9">Tác giả: {{ $chiTiet->sach->tacGia }}</div>
 
-                        <div class="text-wrapper-10">Hạn trả: {{ \Carbon\Carbon::parse($chiTiet->due_date)->format('d/m/Y') }}</div>
-                        <div class="text-wrapper-11">Ngày trả: {{ \Carbon\Carbon::parse($chiTiet->return_date)->format('d/m/Y') }}</div>
+                        <div class="text-wrapper-10">Hạn trả: {{ $chiTiet->formatted_due_date }}</div>
+                        <div class="text-wrapper-11">Ngày trả: {{ $chiTiet->formatted_return_date }}</div>
 
-                        <div class="rectangle-12"></div>
-                        <div class="text-wrapper-12 tra-tre">Trả trễ</div>
-                        <div class="text-wrapper-13">
-                            Phạt: {{ number_format($soTienPhat, 0, ',', '.') }}đ
-                        </div>
+                        <x-status-badge status="tra-tre" :fine="$chiTiet->tong_tien_phat" />
                     </div>
                 </div>
                 @endif

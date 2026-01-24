@@ -7,8 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use App\Models\NguoiDung;
-
+/**
+ * UserSettingController - Refactored Round 2
+ * 
+ * Changes:
+ * - Removed instanceof NguoiDung check (handled by valid.user middleware)
+ */
 class UserSettingController extends Controller
 {
     public function showChangePasswordForm()
@@ -19,10 +23,6 @@ class UserSettingController extends Controller
     public function changePassword(Request $request)
     {
         $user = Auth::user();
-
-        if (!($user instanceof NguoiDung)) {
-            return response()->json(['success' => false, 'message' => 'Người dùng không hợp lệ.'], 403);
-        }
 
         $validated = $request->validate([
             'current_password' => 'required|string',

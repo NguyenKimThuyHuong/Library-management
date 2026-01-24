@@ -1,5 +1,12 @@
-@include('user.layouts.header-homepage-user')
+@extends('user.layouts.master')
 
+@section('title', 'Trang chủ')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/homepage-user.css') }}">
+@endpush
+
+@section('content')
 <!-- Hero Section -->
 <section class="hero-bg">
   <h1><span>Chào mừng đến với</span> Thư viện Hiện đại</h1>
@@ -164,5 +171,4 @@
     </a>
   </div>
 </section>
-
-@include('user.layouts.footer-login-user')
+@endsection

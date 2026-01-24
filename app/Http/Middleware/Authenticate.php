@@ -3,18 +3,24 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
+use Illuminate\Http\Request;
 
 class Authenticate extends Middleware
 {
     /**
      * Get the path the user should be redirected to when they are not authenticated.
      */
-    protected function redirectTo($request): ?string
+    protected function redirectTo(Request $request): ?string
     {
-        if (! $request->expectsJson()) {
-            return route('admin.login-admin'); // Chuyển hướng đến trang đăng nhập admin
+        if ($request->expectsJson()) {
+            return null;
         }
 
-        return null;
+        // Redirect to appropriate login page based on request path
+        if ($request->is('admin/*')) {
+            return route('admin.login-admin');
+        }
+
+        return route('user.login');
     }
 }

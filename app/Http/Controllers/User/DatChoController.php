@@ -3,16 +3,21 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\DatCho;
 use App\Models\Sach;
 use App\Models\ThongBao;
-use App\Models\NguoiDung;
 use App\Models\PhieuMuonChiTiet;
 
+/**
+ * DatChoController - Refactored Round 2
+ * 
+ * Changes:
+ * - Removed all instanceof NguoiDung checks (handled by valid.user middleware)
+ * - Replaced DB::table() with Eloquent Models
+ */
 class DatChoController extends Controller
 {
     /**
@@ -30,15 +35,10 @@ class DatChoController extends Controller
     {
         $user = Auth::user();
 
-        if (!($user instanceof NguoiDung)) {
-            abort(403, "Người dùng không hợp lệ hoặc chưa đăng nhập.");
-        }
-
         $datChos = $user->datChos()
             ->where('status', 'active')
             ->with('sach')
             ->get();
-
 
         return view('user.content-datchosach', compact('datChos'));
     }
@@ -71,15 +71,17 @@ class DatChoController extends Controller
         return view('user.content-sachhot', compact('sachsHot'));
     }
 
-
+    /**
+     * Action Đặt chỗ - Uses Eloquent instead of DB::table()
+     */
     public function reserve($idSach)
     {
         $user = Auth::user();
         $userId = $user->idNguoiDung;
         $today = Carbon::today();
 
-        $alreadyReserved = DB::table('dat_cho')
-            ->where('idNguoiDung', $userId)
+        // Check already reserved using Eloquent
+        $alreadyReserved = DatCho::where('idNguoiDung', $userId)
             ->where('idSach', $idSach)
             ->where('status', 'active')
             ->exists();
@@ -91,39 +93,35 @@ class DatChoController extends Controller
             ]);
         }
 
-        $hasActiveBorrow = DB::table('phieu_muon_chi_tiet')
-            ->join('phieu_muon', 'phieu_muon_chi_tiet.idPhieuMuon', '=', 'phieu_muon.idPhieuMuon')
-            ->where('phieu_muon_chi_tiet.idSach', $idSach)
-            ->where('phieu_muon_chi_tiet.trangThaiCT', 'approved')
-            ->where('phieu_muon_chi_tiet.ghiChu', 'borrow')
+        // Check active borrow using Eloquent
+        $hasActiveBorrow = PhieuMuonChiTiet::whereHas('phieuMuon')
+            ->where('idSach', $idSach)
+            ->where('trangThaiCT', 'approved')
+            ->where('ghiChu', 'borrow')
             ->exists();
 
-        $activeReservations = DB::table('dat_cho')
-            ->where('idSach', $idSach)
+        $activeReservations = DatCho::where('idSach', $idSach)
             ->where('status', 'active')
             ->count();
 
         $queueOrder = 1 + $activeReservations + ($hasActiveBorrow ? 1 : 0);
+        $expireDate = $today->copy()->addDays(config('library.reservation_expire_days', 14));
 
-
-        $expireDate = $today->copy()->addDays(14);
-
-        $datChoId = DB::table('dat_cho')->insertGetId([
+        // Create DatCho using Eloquent
+        $datCho = DatCho::create([
             'idNguoiDung' => $userId,
             'idSach' => $idSach,
             'ngayDat' => $today,
             'queueOrder' => $queueOrder,
             'status' => 'active',
             'thoiGianHetHan' => $expireDate,
-            'created_at' => now(),
-            'updated_at' => now()
         ]);
 
         $sach = Sach::find($idSach);
         ThongBao::create([
             'idNguoiDung' => $userId,
             'idSach' => $idSach,
-            'idDatCho' => $datChoId,
+            'idDatCho' => $datCho->idDatCho,
             'loaiThongBao' => 'reserve',
             'noiDung' => "Bạn đã đặt chỗ sách {$sach->tenSach} thành công! Hết hạn: {$expireDate->format('d/m/Y')}",
             'thoiGianGui' => now(),
@@ -135,7 +133,6 @@ class DatChoController extends Controller
             'message' => 'Bạn đã đặt chỗ sách thành công!'
         ]);
     }
-
 
     /**
      * Action Hủy đặt chỗ
@@ -164,10 +161,18 @@ class DatChoController extends Controller
             'trangThai' => 'unread'
         ]);
 
+        // Update using Eloquent
         DatCho::where('idNguoiDung', $user->idNguoiDung)
             ->where('idSach', $datCho->idSach)
+            ->update(['status' => 'cancelled']);
 
-            ->update(['status' => 'approved']);
+        DatCho::where('idSach', $datCho->idSach)
+            ->where('status', 'active')
+            ->orderBy('ngayDat')
+            ->get()
+            ->each(function ($item, $index) {
+                $item->update(['queueOrder' => $index + 1]);
+            });
 
         return response()->json(['message' => 'Bạn đã hủy đặt chỗ sách thành công!']);
     }

@@ -60,5 +60,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
 
         'role' => \App\Http\Middleware\RoleMiddleware::class, // middleware kiểm tra vai trò
+        // Note: 'valid.user' được đăng ký trong bootstrap/app.php (Laravel 12 style)
     ];
 }

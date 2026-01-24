@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth' => \App\Http\Middleware\Authenticate::class,
             'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'valid.user' => \App\Http\Middleware\EnsureValidNguoiDung::class,
         ]);
     })
 

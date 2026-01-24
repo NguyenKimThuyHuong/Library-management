@@ -20,6 +20,7 @@ class ReaderController extends Controller
     public function index(Request $request)
     {
         $keyword = $request->input('keyword', '');
+        // Issue #3 fix: Pagination instead of get()
         $readers = NguoiDung::where('vaiTro', 'reader')
             ->when($keyword, function ($query, $keyword) {
                 $query->where(function ($q) use ($keyword) {
@@ -29,7 +30,7 @@ class ReaderController extends Controller
                 });
             })
             ->orderBy('idNguoiDung', 'asc')
-            ->get();
+            ->paginate(25);
 
         return view('admin.reader-management-admin', compact('readers'));
     }

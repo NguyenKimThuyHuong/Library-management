@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\Sach;
+use App\Models\NguoiDung;
 use App\Models\PhieuMuonChiTiet;
 
 
@@ -16,9 +16,7 @@ class HomepageUserController extends Controller
         //start
         $tongSach = Sach::sum('soLuong');
 
-        $tongNguoiDung = DB::table('nguoi_dung')
-            ->where('vaiTro', 'reader')
-            ->count();
+        $tongNguoiDung = NguoiDung::where('vaiTro', 'reader')->count();
 
         $today = Carbon::today();
         $luotMuonHomNay = PhieuMuonChiTiet::whereDate('created_at', $today)->count();

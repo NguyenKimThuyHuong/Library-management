@@ -11,9 +11,7 @@
                     <p>Bạn không có phiếu phạt nào.</p>
                 </div>
                 @else
-                @php
-                $tongTienPhat = $phats->sum('soTienPhat');
-                @endphp
+                {{-- Using $tongTienPhat passed from controller instead of computing in view --}}
 
                 @foreach($phats as $phat)
                 <div class="khung-chung-sach-lch">
@@ -28,17 +26,18 @@
                                 Ngày trả: {{ \Carbon\Carbon::parse($phat->phieuMuonChiTiet->return_date ?? now())->format('d/m/Y') }}
                             </div>
                             <div class="text-wrapper-7">Số ngày trễ: {{ $phat->soNgayTre }} ngày</div>
-                            <div class="text-wrapper-7">Phạt/ngày: 5.000đ</div>
+                            {{-- Using config instead of magic number --}}
+                            <div class="text-wrapper-7">Phạt/ngày: {{ number_format(config('library.fine_per_day'), 0, ',', '.') }}đ</div>
                         </div>
                     </div>
                 </div>
                 @endforeach
 
 
-                {{-- Tổng tiền phạt --}}
+                {{-- Tổng tiền phạt - using variable from controller --}}
                 <div class="rectangle-tong-tien-phat">
                     <div class="text-tong-phat">Tổng tiền phạt:</div>
-                    <div class="so-tien-phat">{{ number_format($tongTienPhat,0,',','.') }}đ</div>
+                    <div class="so-tien-phat">{{ number_format($tongTienPhat ?? $phats->sum('soTienPhat'), 0, ',', '.') }}đ</div>
                 </div>
                 @endif
             </div>
@@ -73,7 +72,7 @@
                 </div>
 
                 {{-- Thông tin chuyển khoản + QR --}}
-                @php $phatFirst = $phats->first(); @endphp
+                {{-- Using firstPhat passed from controller instead of computing in view --}}
                 <div class="rectangle-thong-tin-chuyen-khoan">
                     <div class="title-thong-tin-chuyen-khoan">Thông tin chuyển khoản</div>
                     <div class="body-thong-tin-chuyen-khoan">
@@ -92,7 +91,8 @@
                         <div class="body-detail-thong-tin-ck">
                             <div class="text-detail-ck">Nội dung:</div>
                             <div class="text-info-ck">
-                                THANHTOANPHAT_{{ Auth::user()->idNguoiDung }}_{{ $phatFirst->phieuMuonChiTiet->sach->idSach }}
+                                @php $firstPhat = $firstPhat ?? $phats->first(); @endphp
+                                THANHTOANPHAT_{{ Auth::user()->idNguoiDung }}_{{ $firstPhat->phieuMuonChiTiet->sach->idSach ?? '' }}
                             </div>
                         </div>
 

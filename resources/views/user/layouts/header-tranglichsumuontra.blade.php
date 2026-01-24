@@ -50,19 +50,7 @@
           <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
         </svg>
 
-        @php
-        use Illuminate\Support\Facades\Auth;
-        use App\Models\ThongBao;
-
-        $thongBaos = Auth::check()
-        ? ThongBao::where('idNguoiDung', Auth::id())
-        ->latest()
-        ->take(5)
-        ->get()
-        : collect();
-
-        $soThongBao = $thongBaos->where('trangThai', 'unread')->count();
-        @endphp
+        {{-- $thongBaos and $soThongBao are now provided by View Composer in AppServiceProvider --}}
 
         @if($soThongBao > 0)
         <span class="badge">{{ $soThongBao }}</span>

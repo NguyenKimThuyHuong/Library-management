@@ -8,8 +8,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
-use App\Models\NguoiDung;
-
+/**
+ * UserInfoController - Refactored Round 2
+ * 
+ * Changes:
+ * - Removed all instanceof NguoiDung checks (handled by valid.user middleware)
+ */
 class UserInfoController extends Controller
 {
     
@@ -17,20 +21,12 @@ class UserInfoController extends Controller
     {
         $user = Auth::user();
 
-        if (!($user instanceof NguoiDung)) {
-            abort(403, 'Người dùng không hợp lệ.');
-        }
-
         return view('user.info-user', compact('user'));
     }
 
     public function update(Request $request)
     {
         $user = Auth::user();
-
-        if (!($user instanceof NguoiDung)) {
-            return response()->json(['message' => 'Người dùng không hợp lệ.'], 403);
-        }
 
         $validated = $request->validate([
             'hoTen' => 'required|string|max:100',

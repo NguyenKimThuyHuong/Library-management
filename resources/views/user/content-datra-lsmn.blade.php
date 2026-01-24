@@ -80,6 +80,7 @@
         <div class="group-ngoai-khoi-sach">
             <div class="group-khoi-sach">
 
+                {{-- Using Model accessors instead of @php blocks --}}
                 @forelse ($muonChiTiets as $chiTiet)
                 @if($chiTiet->trangThaiCT === 'approved' && $chiTiet->ghiChu === 'return')
                 <div class="khung-chung-sach-lch">
@@ -89,20 +90,13 @@
                             alt="{{ $chiTiet->sach->tenSach }}">
                     </div>
                     <div class="khung-chu-sach-lch">
-                        <div class="text-wrapper-7">Ngày mượn: {{ \Carbon\Carbon::parse($chiTiet->borrow_date)->format('d/m/Y') }}</div>
+                        <div class="text-wrapper-7">Ngày mượn: {{ $chiTiet->formatted_borrow_date }}</div>
                         <div class="text-wrapper-8">{{ $chiTiet->sach->tenSach }}</div>
                         <div class="text-wrapper-9">Tác giả: {{ $chiTiet->sach->tacGia }}</div>
-                        <div class="text-wrapper-10">Hạn trả: {{ \Carbon\Carbon::parse($chiTiet->due_date)->format('d/m/Y') }}</div>
-                        <div class="text-wrapper-11">Ngày trả: {{ \Carbon\Carbon::parse($chiTiet->return_date)->format('d/m/Y') }}</div>
-                        <div class="rectangle-8"></div>
-                        <div class="text-wrapper-12 da-tra">Đã trả</div>
-
-                        @php
-                        $soTienPhat = $chiTiet->phats->sum('soTienPhat');
-                        @endphp
-                        @if($soTienPhat > 0)
-                        <div class="text-wrapper-13">Phạt: {{ number_format($soTienPhat, 0, ',', '.') }} đ</div>
-                        @endif
+                        <div class="text-wrapper-10">Hạn trả: {{ $chiTiet->formatted_due_date }}</div>
+                        <div class="text-wrapper-11">Ngày trả: {{ $chiTiet->formatted_return_date }}</div>
+                        
+                        <x-status-badge :status="$chiTiet->status_key" :fine="$chiTiet->tong_tien_phat" />
                     </div>
                 </div>
                 @endif

@@ -44,62 +44,24 @@
   <div class="group-ngoai-khoi-sach">
     <div class="group-khoi-sach">
 
-      {{-- Lặp qua tất cả sách mượn --}}
+      {{-- Lặp qua tất cả sách mượn - Using Model accessors instead of @php blocks --}}
       @forelse ($muonChiTiets as $chiTiet)
       <div class="khung-chung-sach-lch">
         <div class="khung-anh-sach-lch">
           <img class="image" src="{{ $chiTiet->sach->anhBia ? asset($chiTiet->sach->anhBia) : asset('images/default-book.jpg') }}" alt="{{ $chiTiet->sach->tenSach }}">
         </div>
         <div class="khung-chu-sach-lch">
-          <div class="text-wrapper-7">Ngày mượn: {{ \Carbon\Carbon::parse($chiTiet->borrow_date)->format('d/m/Y') }}</div>
+          <div class="text-wrapper-7">Ngày mượn: {{ $chiTiet->formatted_borrow_date }}</div>
           <div class="text-wrapper-8">{{ $chiTiet->sach->tenSach }}</div>
           <div class="text-wrapper-9">Tác giả: {{ $chiTiet->sach->tacGia }}</div>
 
-          <div class="text-wrapper-10">Hạn trả: {{ \Carbon\Carbon::parse($chiTiet->due_date)->format('d/m/Y') }}</div>
-          <div class="text-wrapper-11">Ngày trả: {{ \Carbon\Carbon::parse($chiTiet->return_date)->format('d/m/Y') }}</div>
-          @php
-          $today = \Carbon\Carbon::today();
-          $dueDate = \Carbon\Carbon::parse($chiTiet->due_date);
-          $isLate = $today->gt($dueDate);
-          @endphp
-
-          @if($chiTiet->trangThaiCT === 'approved' && $chiTiet->ghiChu === 'return')
-
-          <div class="rectangle-8"></div>
-          <div class="text-wrapper-12 da-tra">Đã trả</div>
-
-          @elseif($chiTiet->trangThaiCT === 'approved' && $chiTiet->ghiChu === 'borrow')
-          <div class="rectangle-10"></div>
-          <div class="text-wrapper-12 dang-muon">Đang mượn</div>
-          @elseif($chiTiet->trangThaiCT === 'pending')
-          <div class="rectangle-9"></div>
-          <div class="text-wrapper-12 cho-duyet">Chờ duyệt</div>
-
+          <div class="text-wrapper-10">Hạn trả: {{ $chiTiet->formatted_due_date }}</div>
+          @if($chiTiet->return_date)
+          <div class="text-wrapper-11">Ngày trả: {{ $chiTiet->formatted_return_date }}</div>
           @endif
 
-          @php
-          $dueDate = \Carbon\Carbon::parse($chiTiet->due_date);
-          $returnDate = $chiTiet->return_date ? \Carbon\Carbon::parse($chiTiet->return_date) : null;
-
-          $isReturnedLate = (
-          $chiTiet->trangThaiCT === 'approved' &&
-          $chiTiet->ghiChu === 'return' &&
-          $returnDate &&
-          $returnDate->gt($dueDate)
-          );
-
-          $soTienPhat = $chiTiet->phats->sum('soTienPhat');
-          @endphp
-
-          @if($isReturnedLate)
-          <div class="rectangle-12"></div>
-          <div class="text-wrapper-12 tra-tre">Trả trễ</div>
-          <div class="text-wrapper-13">
-            Phạt: {{ number_format($soTienPhat, 0, ',', '.') }}đ
-          </div>
-
-          @endif
-
+          {{-- Status badge using model accessor --}}
+          <x-status-badge :status="$chiTiet->status_key" :fine="$chiTiet->tong_tien_phat" />
 
         </div>
       </div>

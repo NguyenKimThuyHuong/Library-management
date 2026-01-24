@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Sach;
 use App\Models\DanhMuc;
-use Illuminate\Support\Facades\DB;
+use App\Models\DatCho;
 use Illuminate\Support\Str;
 use App\Helpers\FileHelper;
 use Illuminate\Support\Facades\Log;
@@ -16,7 +16,8 @@ class BookController extends Controller
     // Hiển thị danh sách sách
     public function index()
     {
-        $books = Sach::with('danhMuc')->get();
+        // Issue #3 fix: Pagination instead of get()
+        $books = Sach::with('danhMuc')->orderBy('idSach', 'desc')->paginate(20);
         $categories = DanhMuc::all();
         return view('admin.book-management-admin', compact('books', 'categories'));
     }
@@ -90,8 +91,8 @@ class BookController extends Controller
 
         $book->save();
 
-        app(\App\Http\Controllers\Admin\BorrowReturnController::class)
-            ->notifyReservedUsers($book->idSach);
+        // Notify users waiting for this book
+        $book->notifyWaitingReaders();
 
         return response()->json([
             'success' => true,
@@ -147,10 +148,8 @@ class BookController extends Controller
 
         $book->save();
 
-        if (class_exists(\App\Http\Controllers\Admin\BorrowReturnController::class)) {
-            app(\App\Http\Controllers\Admin\BorrowReturnController::class)
-                ->notifyReservedUsers($book->idSach);
-        }
+        // Notify users waiting for this book
+        $book->notifyWaitingReaders();
 
         return response()->json([
             'success' => true,
@@ -164,8 +163,7 @@ class BookController extends Controller
     {
         $book = Sach::findOrFail($id);
 
-        $reservationsCount = DB::table('dat_cho')
-            ->where('idSach', $id)
+        $reservationsCount = DatCho::where('idSach', $id)
             ->where('status', 'active')
             ->count();
 

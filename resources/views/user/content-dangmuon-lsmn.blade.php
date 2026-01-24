@@ -79,6 +79,7 @@
         <div class="group-ngoai-khoi-sach">
             <div class="group-khoi-sach">
 
+                {{-- Using Model accessors instead of @php blocks --}}
                 @forelse ($muonChiTiets as $chiTiet)
                 @if($chiTiet->trangThaiCT === 'approved' && $chiTiet->ghiChu === 'borrow')
                 <div class="khung-chung-sach-lch">
@@ -88,18 +89,15 @@
                             alt="{{ $chiTiet->sach->tenSach }}">
                     </div>
                     <div class="khung-chu-sach-lch">
-                        <div class="text-wrapper-7">Ngày mượn: {{ \Carbon\Carbon::parse($chiTiet->phieuMuon->ngayMuon ?? $chiTiet->created_at)->format('d/m/Y') }}</div>
+                        <div class="text-wrapper-7">Ngày mượn: {{ $chiTiet->formatted_borrow_date }}</div>
                         <div class="text-wrapper-8">{{ $chiTiet->sach->tenSach }}</div>
                         <div class="text-wrapper-9">Tác giả: {{ $chiTiet->sach->tacGia }}</div>
-                        <div class="text-wrapper-10">Hạn trả: {{ \Carbon\Carbon::parse($chiTiet->phieuMuon->hanTra ?? $chiTiet->due_date)->format('d/m/Y') }}</div>
-                        <div class="rectangle-10"></div>
-                        <div class="text-wrapper-12 dang-muon">Đang mượn</div>
+                        <div class="text-wrapper-10">Hạn trả: {{ $chiTiet->formatted_due_date }}</div>
+                        
+                        <x-status-badge status="dang-muon" />
 
-                        @php
-                        $phat = $chiTiet->phieuMuon->phats?->sum('soTienPhat') ?? 0;
-                        @endphp
-                        @if($phat > 0)
-                        <div class="text-wrapper-13">Phạt: {{ number_format($phat, 0, ',', '.') }}đ</div>
+                        @if($chiTiet->tong_tien_phat > 0)
+                        <div class="text-wrapper-13">Phạt: {{ number_format($chiTiet->tong_tien_phat, 0, ',', '.') }}đ</div>
                         @endif
                     </div>
                 </div>

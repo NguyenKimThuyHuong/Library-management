@@ -31,12 +31,8 @@
   </div>
   <div class="group-ngoai-khoi-sach">
     <div class="group-khoi-sach">
+      {{-- Using Model accessors instead of @php blocks --}}
       @foreach($muonChiTiets as $chiTiet)
-      @php
-      $dueDate = \Carbon\Carbon::parse($chiTiet->due_date);
-      $today = \Carbon\Carbon::today();
-      $daysRemaining = $today->diffInDays($dueDate, false);
-      @endphp
       <div class="khung-chung-sach-lch">
         <div class="khung-anh-sach-lch">
           <img class="image"
@@ -47,15 +43,16 @@
           <div class="text-wrapper-8">{{ $chiTiet->tenSach }}</div>
           <div class="text-wrapper-9">Tác giả: {{ $chiTiet->sach->tacGia }}</div>
           <div class="thoi-gian-sach">
-            <div class="text-wrapper-7">Ngày mượn: {{ \Carbon\Carbon::parse($chiTiet->borrow_date)->format('d/m/Y') }}</div>
-            <div class="text-wrapper-10">Hạn trả: {{ $dueDate->format('d/m/Y') }}</div>
+            <div class="text-wrapper-7">Ngày mượn: {{ $chiTiet->formatted_borrow_date }}</div>
+            <div class="text-wrapper-10">Hạn trả: {{ $chiTiet->formatted_due_date }}</div>
           </div>
-          @if($daysRemaining >= 0)
+          {{-- Using days_remaining accessor --}}
+          @if($chiTiet->days_remaining >= 0)
           <div class="rectangle-10 rectangle-con-han"></div>
-          <div class="text-wrapper-12 text-wrapper-con-han">Còn {{ $daysRemaining }} ngày</div>
+          <div class="text-wrapper-12 text-wrapper-con-han">Còn {{ $chiTiet->days_remaining }} ngày</div>
           @else
           <div class="rectangle-8 rectangle-qua-han"></div>
-          <div class="text-wrapper-12 text-wrapper-qua-han">Quá hạn {{ abs($daysRemaining) }} ngày</div>
+          <div class="text-wrapper-12 text-wrapper-qua-han">Quá hạn {{ abs($chiTiet->days_remaining) }} ngày</div>
           @endif
 
           <!-- Nút Trả sách -->

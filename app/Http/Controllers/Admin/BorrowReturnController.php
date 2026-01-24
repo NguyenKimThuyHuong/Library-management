@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\PhieuMuonChiTiet;
 use App\Models\ThongBao;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\PhieuTra;
 use App\Models\Sach;
@@ -36,7 +35,8 @@ class BorrowReturnController extends Controller
             });
         }
 
-        $borrowReturns = $query->orderBy('created_at', 'desc')->get();
+        // Issue #3 fix: Pagination instead of get()
+        $borrowReturns = $query->orderBy('created_at', 'desc')->paginate(15);
 
         return view('admin.borrow-return-management-admin', compact('borrowReturns'));
     }
@@ -45,8 +45,7 @@ class BorrowReturnController extends Controller
     {
         $sach = Sach::findOrFail($idSach);
 
-        $waitingReservations = DB::table('dat_cho')
-            ->where('idSach', $idSach)
+        $waitingReservations = DatCho::where('idSach', $idSach)
             ->where('status', 'active')
             ->orderBy('queueOrder')
             ->get();
@@ -54,8 +53,7 @@ class BorrowReturnController extends Controller
         foreach ($waitingReservations as $datCho) {
             if ($sach->soLuong >= $datCho->queueOrder) {
 
-                DB::table('dat_cho')->where('idDatCho', $datCho->idDatCho)
-                    ->update(['status' => 'approved', 'updated_at' => now()]);
+                $datCho->update(['status' => 'approved']);
 
                 ThongBao::create([
                     'idNguoiDung' => $datCho->idNguoiDung,
@@ -195,9 +193,8 @@ class BorrowReturnController extends Controller
             $query->where('trangThaiCT', 'pending');
         }
 
-        $borrowReturns = PhieuMuonChiTiet::where('trangThaiCT', 'pending')
-            ->with('phieuMuon', 'sach', 'phieuMuon.nguoiDung')
-            ->get();
+        $borrowReturns = $query->orderBy('created_at', 'desc')->get();
+        
         return view('admin.borrow-return-management-admin', compact('borrowReturns'));
     }
 

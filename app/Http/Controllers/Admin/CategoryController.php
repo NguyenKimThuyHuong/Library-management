@@ -26,20 +26,13 @@ class CategoryController extends Controller
             'moTa' => 'nullable|string'
         ]);
 
-        $category = DB::table('danh_muc')->insertGetId([
-            'tenDanhMuc' => $validated['tenDanhMuc'],
-            'moTa' => $validated['moTa'] ?? null,
-            'created_at' => now(),
-            'updated_at' => now()
-        ]);
-
-        $newCategory = DB::table('danh_muc')->where('idDanhMuc', $category)->first();
+        $category = DanhMuc::create($validated);
 
         return response()->json([
             'success' => true,
             'message' => 'Thêm danh mục thành công!',
-            'category' => $newCategory
-            ]);
+            'category' => $category
+        ]);
     }
     
 

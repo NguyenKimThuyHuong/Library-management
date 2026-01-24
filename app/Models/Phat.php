@@ -39,4 +39,26 @@ class Phat extends Model
     {
         return $this->belongsTo(NguoiDung::class, 'idNguoiDung', 'idNguoiDung');
     }
+
+    /**
+     * Calculate fine amount based on overdue days
+     * Business logic moved from BorrowController
+     *
+     * @param \Carbon\Carbon $dueDate
+     * @param \Carbon\Carbon $returnDate
+     * @return array{soNgayTre: int, soTienPhat: int}
+     */
+    public static function calculateFine(\Carbon\Carbon $dueDate, \Carbon\Carbon $returnDate): array
+    {
+        $daysLate = 0;
+        
+        if ($returnDate->gt($dueDate)) {
+            $daysLate = (int) ceil($dueDate->diffInHours($returnDate) / 24);
+        }
+
+        return [
+            'soNgayTre' => $daysLate,
+            'soTienPhat' => $daysLate * config('library.fine_per_day', 5000)
+        ];
+    }
 }

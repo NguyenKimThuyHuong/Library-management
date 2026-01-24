@@ -61,7 +61,7 @@ class UserAuthController extends Controller
             'password' => 'required|string|min:6|confirmed', 
         ]);
 
-        DB::table('nguoi_dung')->insert([
+        \App\Models\NguoiDung::create([
             'hoTen' => $request->fullname,
             'email' => $request->email,
             'soDienThoai' => $request->phone,
@@ -70,8 +70,6 @@ class UserAuthController extends Controller
             'vaiTro' => 'reader',
             'ngayDangKy' => now(),
             'trangThai' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         return redirect()->route('user.login')->with('success', 'Đăng ký thành công! Vui lòng đăng nhập để sử dụng hệ thống này.');

@@ -43,6 +43,10 @@ class NguoiDung extends Authenticatable
         return $this->hasMany(PhieuMuon::class, 'idNguoiDung', 'idNguoiDung');
     }
 
+    /**
+     * Issue #4 fix: Removed built-in eager load from relationship definition.
+     * Eager load should be explicit in controllers when needed.
+     */
     public function muonChiTiets()
     {
         return $this->hasManyThrough(
@@ -52,7 +56,7 @@ class NguoiDung extends Authenticatable
             'idPhieuMuon',
             'idNguoiDung', 
             'idPhieuMuon'  
-        )->with('sach', 'phieuMuon');
+        );
     }
 
     public function getSoSachDaMuonAttribute(): int
