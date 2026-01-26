@@ -28,6 +28,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     const mainContent = document.getElementById('main-content-2');
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    const cancelDatChoUrl = "{{ route('user.datcho.cancel', ['idDatCho' => '__ID__']) }}";
+    const reserveSachUrl = "{{ route('user.datcho.reserve', ['idSach' => '__ID__']) }}";
 
     function cancelDatCho(e) {
         const btn = e.target.closest('.rectangle-huy-dat-cho');
@@ -38,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!confirm("Bạn có chắc muốn hủy đặt chỗ này?")) return;
 
-        fetch(`/user/datchosach/cancel/${datChoId}`, {
+        fetch(cancelDatChoUrl.replace('__ID__', datChoId), {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': csrfToken,
@@ -64,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const khung = btn.closest('.khung-chung-sach-lch');
         const sachId = khung.dataset.idSach;
 
-        fetch(`/user/datchosach/reserve/${sachId}`, {
+        fetch(reserveSachUrl.replace('__ID__', sachId), {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': csrfToken,

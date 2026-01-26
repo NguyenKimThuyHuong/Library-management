@@ -143,7 +143,8 @@
       const originalHTML = btn.innerHTML;
       btn.innerHTML = 'Đang gửi...';
 
-      fetch("{{ url('/user/return-book-btn') }}/" + chiTietId, {
+      const returnBookUrl = "{{ route('user.return-book', ['idChiTiet' => '__ID__']) }}".replace('__ID__', chiTietId);
+      fetch(returnBookUrl, {
           method: 'POST',
           headers: {
             'X-CSRF-TOKEN': '{{ csrf_token() }}',

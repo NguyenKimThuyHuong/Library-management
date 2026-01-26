@@ -66,7 +66,8 @@ document.addEventListener('click', function(e) {
     const originalHTML = btn.innerHTML;
     btn.innerHTML = 'Đang gửi...';
 
-    fetch("{{ url('/user/return-book-btn') }}/" + chiTietId, {
+    const returnBookUrl = "{{ route('user.return-book', ['idChiTiet' => '__ID__']) }}".replace('__ID__', chiTietId);
+    fetch(returnBookUrl, {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': csrfToken,
@@ -93,8 +94,11 @@ document.addEventListener('click', function(e) {
 });
 
 // Script mượn sách mới
+const borrowBookBaseUrl = "{{ route('borrow.book', ['id' => '__ID__']) }}";
+const reserveBookBaseUrl = "{{ route('reserve.book', ['id' => '__ID__']) }}";
+
 function borrowBook(bookId) {
-    fetch(`/borrow-book/${bookId}`, {
+    fetch(borrowBookBaseUrl.replace('__ID__', bookId), {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': csrfToken,
@@ -107,7 +111,7 @@ function borrowBook(bookId) {
 }
 
 function reserveBook(bookId) {
-    fetch(`/reserve-book/${bookId}`, {
+    fetch(reserveBookBaseUrl.replace('__ID__', bookId), {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': csrfToken,

@@ -83,7 +83,7 @@
             {{-- Đăng ký mới --}}
             <p class="signup-link">
                 Chưa có tài khoản?
-                <a href="{{ url('/user/signup-user') }}">Đăng ký ngay</a>
+                <a href="{{ route('user.signup') }}">Đăng ký ngay</a>
             </p>
 
             <p>

@@ -29,7 +29,7 @@
             <p class="desc">Tạo tài khoản người dùng mới để sử dụng thư viện</p>
 
             {{-- Form đăng ký --}}
-            <form class="login-form" action="{{ url('/user/signup-user') }}" method="POST">
+            <form class="login-form" action="{{ route('user.signup.submit') }}" method="POST">
                 @csrf
 
                 {{-- Họ và tên --}}

@@ -107,6 +107,7 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const container = document.getElementById('main-content-2');
+      const reserveSachUrl = "{{ route('user.datcho.reserve', ['idSach' => '__ID__']) }}";
 
       container.addEventListener('click', (e) => {
         const btn = e.target.closest('.rectangle-muon-ngay');
@@ -115,7 +116,7 @@
         const khung = btn.closest('.khung-chung-sach-lch');
         const sachId = khung.dataset.idSach;
 
-        fetch(`/user/datchosach/reserve/${sachId}`, {
+        fetch(reserveSachUrl.replace('__ID__', sachId), {
             method: 'POST',
             headers: {
               'X-CSRF-TOKEN': '{{ csrf_token() }}',

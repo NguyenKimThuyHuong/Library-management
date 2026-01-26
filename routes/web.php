@@ -101,8 +101,8 @@ Route::prefix('user')->middleware(['auth', 'role:reader', 'valid.user'])->group(
 
     // Actions (JSON)
     Route::post('/return-book-btn/{idChiTiet}', [BorrowController::class, 'returnBook'])->name('user.return-book');
-    Route::post('/datchosach/reserve/{idSach}', [DatChoController::class, 'reserve']);
-    Route::post('/datchosach/cancel/{idDatCho}', [DatChoController::class, 'cancel']);
+    Route::post('/datchosach/reserve/{idSach}', [DatChoController::class, 'reserve'])->name('user.datcho.reserve');
+    Route::post('/datchosach/cancel/{idDatCho}', [DatChoController::class, 'cancel'])->name('user.datcho.cancel');
 });
 
 // Actions without /user prefix (legacy URIs used by existing JS)

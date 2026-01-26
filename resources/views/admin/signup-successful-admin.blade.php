@@ -26,7 +26,7 @@
         </div>
       </div>
 
-      <a href="{{ url('/admin/homepage-admin') }}" class="btn-comeback">Quay lại trang chủ</a>
+      <a href="{{ route('admin.homepage-admin') }}" class="btn-comeback">Quay lại trang chủ</a>
     </div>
 
     {{-- Footer --}}

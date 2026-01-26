@@ -89,9 +89,11 @@
 @push('scripts')
 <script>
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const borrowBookBaseUrl = "{{ route('borrow.book', ['id' => '__ID__']) }}";
+const reserveBookBaseUrl = "{{ route('reserve.book', ['id' => '__ID__']) }}";
 
 function borrowBook(bookId) {
-    fetch(`/borrow-book/${bookId}`, {
+    fetch(borrowBookBaseUrl.replace('__ID__', bookId), {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': csrfToken,
@@ -104,7 +106,7 @@ function borrowBook(bookId) {
 }
 
 function reserveBook(bookId) {
-    fetch(`/reserve-book/${bookId}`, {
+    fetch(reserveBookBaseUrl.replace('__ID__', bookId), {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': csrfToken,

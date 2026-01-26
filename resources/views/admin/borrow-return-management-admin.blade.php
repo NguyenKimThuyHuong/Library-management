@@ -99,10 +99,13 @@
       setTimeout(() => popup.style.display = 'none', 5000);
     }
 
+    const approveBorrowUrl = "{{ route('admin.approve-borrow', ['idChiTiet' => '__ID__']) }}";
+    const approveReturnUrl = "{{ route('admin.approve-return', ['idChiTiet' => '__ID__']) }}";
+    
     function handleAction(idChiTiet, type, status) {
       const url = type === 'borrow' ?
-        `/admin/approve-borrow/${idChiTiet}` :
-        `/admin/approve-return/${idChiTiet}`;
+        approveBorrowUrl.replace('__ID__', idChiTiet) :
+        approveReturnUrl.replace('__ID__', idChiTiet);
 
       fetch(url, {
           method: 'POST',

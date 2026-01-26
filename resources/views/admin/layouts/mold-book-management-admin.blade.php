@@ -23,27 +23,27 @@
     </div>
 
     <nav>
-      <a href="{{ url('/admin/dashboard-admin') }}">
+      <a href="{{ route('admin.dashboard-admin') }}">
         <img src="{{ asset('images/iconstack.io - (Layout Dashboard)-black.png') }}" class="icon-img" alt="Dashboard icon">
         Dashboard
       </a>
-      <a href="{{ url('/admin/book-management-admin') }}" class="active">
+      <a href="{{ route('admin.books.index') }}" class="active">
         <img src="{{ asset('images/iconstack.io - (Book 2)-orange.png') }}" class="icon-edit-img" alt="Quản lý sách">
         Quản lý sách
       </a>
-      <a href="{{ url('/admin/category-management-admin') }}">
+      <a href="{{ route('admin.categories') }}">
         <img src="{{ asset('images/thu-muc-black.png') }}" class="icon-img" alt="Quản lý danh mục">
         Quản lý danh mục
       </a>
-      <a href="{{ url('/admin/reader-management-admin') }}">
+      <a href="{{ route('admin.readers') }}">
         <img src="{{ asset('images/doc-gia-black.png') }}" class="icon-img" alt="Quản lý độc giả">
         Quản lý độc giả
       </a>
-      <a href="{{ url('/admin/borrow-return-management-admin') }}">
+      <a href="{{ route('admin.borrow-returns') }}">
         <img src="{{ asset('images/iconstack.io - (Exchange 01)-black.png') }}" class="icon-img" alt="Quản lý mượn trả">
         Quản lý mượn/ trả
       </a>
-      <a href="{{ url('/admin/finemoney-management-admin') }}">
+      <a href="{{ route('admin.finemoney.index') }}">
         <img src="{{ asset('images/tien-phat-black.png') }}" class="icon-img" alt="Quản lý phạt">
         Quản lý phạt
       </a>
@@ -58,7 +58,7 @@
         <span class="admin">
           <img src="{{ asset('images/icon-group-admin-greyblack.png') }}" alt="Admin icon"> Quản trị viên
         </span>
-        <a href="{{ url('/admin/homepage-admin') }}" class="home">Trang chủ</a>
+        <a href="{{ route('admin.homepage-admin') }}" class="home">Trang chủ</a>
       </div>
     </header>
 

@@ -162,13 +162,15 @@
 
 <!-- nút thong bao -->
 <script>
+  const notificationReadUrl = "{{ route('notification.read', ['id' => '__ID__']) }}";
+  
   function toggleNotifications() {
     const popup = document.getElementById("notificationPopup");
     popup.classList.toggle("active");
 
     document.querySelectorAll('.notification-item.unread').forEach(item => {
       const id = item.dataset.id;
-      fetch(`/notification/read/${id}`, {
+      fetch(notificationReadUrl.replace('__ID__', id), {
         method: 'POST',
         headers: {
           'X-CSRF-TOKEN': '{{ csrf_token() }}'
