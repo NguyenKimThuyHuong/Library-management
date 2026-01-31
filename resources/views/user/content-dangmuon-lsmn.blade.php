@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/header-homepage-user.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/tranglichsumuontra.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/tranglichsumuontra(dangmuon).css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/components.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/footer_login-admin.css') }}">
 
     <style>

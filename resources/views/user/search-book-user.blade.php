@@ -49,7 +49,7 @@
                 <img src="{{ $book->anhBia ? asset($book->anhBia) : asset('images/default-book.jpg') }}" alt="{{ $book->tenSach }}">
             </div>
             <div class="tag-status-container">
-                <span class="book-tag purple">{{ $book->tenDanhMuc }}</span>
+                <span class="book-tag purple">{{ $book->danhMuc->tenDanhMuc ?? $book->tenDanhMuc ?? 'Chưa phân loại' }}</span>
                 <span class="book-status">
                     @if ($book->trangThai === 'available')
                     Có sẵn

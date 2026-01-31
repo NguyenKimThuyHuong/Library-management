@@ -35,7 +35,8 @@ class BorrowController extends Controller
 
         if ($activeTab === 'sachdangmuon') {
             $muonChiTiets = $user->muonChiTiets()
-                ->where('trangThaiCT', 'borrowed')
+                ->where('trangThaiCT', 'approved')
+                ->where('phieu_muon_chi_tiet.ghiChu', 'borrow')
                 ->with('sach')
                 ->get();
         }
@@ -43,6 +44,7 @@ class BorrowController extends Controller
         if ($activeTab === 'muonsachmoi') {
             $muonChiTietsMoi = $user->muonChiTiets()
                 ->where('trangThaiCT', 'pending')
+                ->where('phieu_muon_chi_tiet.ghiChu', 'borrow')
                 ->with('sach')
                 ->get();
         }
@@ -201,6 +203,29 @@ class BorrowController extends Controller
     {
         $user = Auth::user();
         $userId = $user->idNguoiDung;
+
+        // TASK 3: Check stock availability before allowing borrow request
+        $sach = Sach::find($idSach);
+        if (!$sach) {
+            return response()->json([
+                'success' => false,
+                'message' => '❌ Sách không tồn tại.'
+            ]);
+        }
+
+        if ($sach->soLuong <= 0) {
+            return response()->json([
+                'success' => false,
+                'message' => '❌ Sách đã hết, không thể mượn. Vui lòng đặt chỗ để được thông báo khi có sách.'
+            ]);
+        }
+
+        if ($sach->trangThai !== 'available') {
+            return response()->json([
+                'success' => false,
+                'message' => '❌ Sách hiện không khả dụng.'
+            ]);
+        }
 
         // Check unpaid fines
         $hasUnpaidPhat = Phat::where('idNguoiDung', $userId)

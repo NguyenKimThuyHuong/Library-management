@@ -10,17 +10,20 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('nguoi_dung')->insert([
-            'hoTen' => 'Quản trị viên',
-            'email' => 'admin@gmail.com',
-            'matKhau' => Hash::make('123456'), // Mã hoá mật khẩu
-            'soDienThoai' => '0900000000',
-            'diaChi' => 'Hà Nội',
-            'vaiTro' => 'admin',
-            'ngayDangKy' => now()->toDateString(),
-            'trangThai' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Sử dụng updateOrInsert để tránh lỗi duplicate
+        DB::table('nguoi_dung')->updateOrInsert(
+            ['email' => 'admin@gmail.com'], // Điều kiện tìm
+            [
+                'hoTen' => 'Quản trị viên',
+                'matKhau' => Hash::make('123456'),
+                'soDienThoai' => '0900000000',
+                'diaChi' => 'Hà Nội',
+                'vaiTro' => 'admin',
+                'ngayDangKy' => now()->toDateString(),
+                'trangThai' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
     }
 }

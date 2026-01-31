@@ -12,6 +12,10 @@ class SearchBookController extends Controller
     {
         $query = Sach::with('danhMuc');
 
+        // TASK 5: Filter only available books with stock > 0
+        $query->where('soLuong', '>', 0)
+              ->where('trangThai', 'available');
+
         if ($request->filled('q')) {
             $search = $request->q;
             $query->where(function($q) use ($search) {

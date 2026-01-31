@@ -171,9 +171,13 @@ class PhieuMuonChiTiet extends Model
         return $this->phieuMuon ? $this->phieuMuon->nguoiDung->hoTen : null;
     }
 
+    /**
+     * Xác định loại yêu cầu dựa trên ghiChu field
+     * Valid values: 'borrow' hoặc 'return'
+     */
     public function getLoaiYeuCauAttribute()
     {
-        return strpos($this->trangThaiCT, 'returned') !== false ? 'returned' : 'borrowed';
+        return $this->ghiChu === 'return' ? 'return' : 'borrow';
     }
 
     public function scopeBorrowedReaders($query)

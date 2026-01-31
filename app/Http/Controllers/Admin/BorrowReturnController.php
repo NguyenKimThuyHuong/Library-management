@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\PhieuMuonChiTiet;
 use App\Models\ThongBao;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use App\Models\PhieuTra;
 use App\Models\Sach;
 use App\Models\DatCho;

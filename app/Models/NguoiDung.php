@@ -66,7 +66,10 @@ class NguoiDung extends Authenticatable
 
     public function getSoSachDangMuonAttribute(): int
     {
-        return $this->muonChiTiets()->where('trangThaiCT', 'borrowed')->count();
+        return $this->muonChiTiets()
+            ->where('trangThaiCT', 'approved')
+            ->where('phieu_muon_chi_tiet.ghiChu', 'borrow')
+            ->count();
     }
 
     public function getAuthPassword()
