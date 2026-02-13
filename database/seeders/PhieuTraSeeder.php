@@ -2,44 +2,41 @@
 
 namespace Database\Seeders;
 
+use App\Models\PhieuMuonChiTiet;
+use App\Models\PhieuTra;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 /**
- * Seeder cho bảng phieu_tra (Phiếu trả sách)
+ * Seeder cho bảng phieu_tra (Phiếu trả sách).
  */
 class PhieuTraSeeder extends Seeder
 {
+    /**
+     * Tạo phiếu trả cho các chi tiết phiếu mượn đã trả.
+     */
     public function run(): void
     {
-        // Bỏ qua nếu đã có dữ liệu
-        if (DB::table('phieu_tra')->count() > 0) {
+        if (PhieuTra::count() > 0) {
+            $this->command->info('Phiếu trả đã tồn tại, bỏ qua.');
             return;
         }
 
-        $now = now();
-
-        // Lấy các chi tiết phiếu mượn đã trả
-        $chiTietsDaTra = DB::table('phieu_muon_chi_tiet')
-            ->where('trangThaiCT', 'returned')
+        $chiTietsDaTra = PhieuMuonChiTiet::where('trangThaiCT', 'approved')
+            ->where('ghiChu', 'return')
             ->whereNotNull('return_date')
             ->get();
 
-        $phieuTras = [];
-
+        $count = 0;
         foreach ($chiTietsDaTra as $ct) {
-            $phieuTras[] = [
+            PhieuTra::create([
                 'idPhieuMuonChiTiet' => $ct->idPhieuMuonChiTiet,
                 'ngayTra' => $ct->return_date,
                 'trangThaiXuLy' => 'processed',
                 'ghiChu' => 'Đã xử lý trả sách',
-                'created_at' => $ct->return_date,
-                'updated_at' => $ct->return_date,
-            ];
+            ]);
+            $count++;
         }
 
-        if (!empty($phieuTras)) {
-            DB::table('phieu_tra')->insert($phieuTras);
-        }
+        $this->command->info("Đã tạo {$count} phiếu trả.");
     }
 }

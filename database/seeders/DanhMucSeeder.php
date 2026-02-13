@@ -6,17 +6,15 @@ use App\Models\DanhMuc;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeder cho bảng danh_muc (Danh mục sách)
+ * Seeder cho bảng danh_muc (Danh mục sách).
  */
 class DanhMucSeeder extends Seeder
 {
+    /**
+     * Tạo 10 danh mục sách cơ bản.
+     */
     public function run(): void
     {
-        // Bỏ qua nếu đã có dữ liệu
-        if (DanhMuc::count() > 0) {
-            return;
-        }
-
         $danhMucs = [
             ['tenDanhMuc' => 'Văn học Việt Nam', 'moTa' => 'Các tác phẩm văn học của các tác giả Việt Nam'],
             ['tenDanhMuc' => 'Văn học nước ngoài', 'moTa' => 'Các tác phẩm văn học dịch từ nước ngoài'],
@@ -31,7 +29,10 @@ class DanhMucSeeder extends Seeder
         ];
 
         foreach ($danhMucs as $dm) {
-            DanhMuc::create($dm);
+            DanhMuc::firstOrCreate(
+                ['tenDanhMuc' => $dm['tenDanhMuc']],
+                ['moTa' => $dm['moTa']]
+            );
         }
 
         $this->command->info('Đã tạo ' . count($danhMucs) . ' danh mục.');

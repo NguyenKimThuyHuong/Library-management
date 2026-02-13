@@ -7,19 +7,16 @@ use App\Models\DanhMuc;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeder cho bảng sach (Sách)
- * Sử dụng hình ảnh thực tế từ public/images/
+ * Seeder cho bảng sach (Sách).
+ * Sử dụng hình ảnh thực tế từ public/images/.
  */
 class SachSeeder extends Seeder
 {
+    /**
+     * Tạo danh sách sách mẫu theo từng danh mục.
+     */
     public function run(): void
     {
-        // Bỏ qua nếu đã có dữ liệu
-        if (Sach::count() > 0) {
-            return;
-        }
-
-        // Lấy danh mục theo tên
         $danhMucs = DanhMuc::pluck('idDanhMuc', 'tenDanhMuc');
 
         if ($danhMucs->isEmpty()) {
@@ -27,7 +24,26 @@ class SachSeeder extends Seeder
             return;
         }
 
-        $sachs = [
+        $sachs = $this->getData($danhMucs);
+
+        $count = 0;
+        foreach ($sachs as $sach) {
+            Sach::firstOrCreate(
+                ['maSach' => $sach['maSach']],
+                collect($sach)->except('maSach')->toArray()
+            );
+            $count++;
+        }
+
+        $this->command->info("Đã tạo {$count} sách với hình ảnh thực tế.");
+    }
+
+    /**
+     * Dữ liệu sách mẫu.
+     */
+    private function getData($danhMucs): array
+    {
+        return [
             // ===== VĂN HỌC VIỆT NAM =====
             [
                 'maSach' => 'VHVN001',
@@ -358,12 +374,5 @@ class SachSeeder extends Seeder
                 'trangThai' => 'available',
             ],
         ];
-
-        // Insert sử dụng Eloquent
-        foreach ($sachs as $sach) {
-            Sach::create($sach);
-        }
-
-        $this->command->info('Đã tạo ' . count($sachs) . ' sách với hình ảnh thực tế.');
     }
 }

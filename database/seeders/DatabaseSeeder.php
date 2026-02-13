@@ -2,13 +2,16 @@
 
 namespace Database\Seeders;
 
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
+    use WithoutModelEvents;
+
     /**
      * Seed the application's database.
-     * 
+     *
      * Thứ tự seeder tuân theo ràng buộc FK:
      * 1. AdminSeeder - Tạo tài khoản admin
      * 2. DanhMucSeeder - Danh mục sách (không FK)
@@ -23,27 +26,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            // Tài khoản admin
             AdminSeeder::class,
-
-            // Dữ liệu cơ sở (không FK)
             DanhMucSeeder::class,
             NguoiDungSeeder::class,
-
-            // Sách (phụ thuộc danh_muc)
             SachSeeder::class,
-
-            // Nghiệp vụ mượn/trả (phụ thuộc nguoi_dung, sach)
             PhieuMuonSeeder::class,
             PhieuTraSeeder::class,
-
-            // Đặt chỗ (phụ thuộc nguoi_dung, sach)
             DatChoSeeder::class,
-
-            // Phạt (phụ thuộc phieu_tra, phieu_muon_chi_tiet, nguoi_dung)
             PhatSeeder::class,
-
-            // Thông báo (phụ thuộc tất cả các bảng trên)
             ThongBaoSeeder::class,
         ]);
     }

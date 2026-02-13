@@ -2,17 +2,19 @@
 
 namespace Database\Seeders;
 
+use App\Models\NguoiDung;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
+    /**
+     * Tạo tài khoản admin mặc định.
+     */
     public function run(): void
     {
-        // Sử dụng updateOrInsert để tránh lỗi duplicate
-        DB::table('nguoi_dung')->updateOrInsert(
-            ['email' => 'admin@gmail.com'], // Điều kiện tìm
+        NguoiDung::updateOrCreate(
+            ['email' => 'admin@gmail.com'],
             [
                 'hoTen' => 'Quản trị viên',
                 'matKhau' => Hash::make('123456'),
@@ -21,9 +23,9 @@ class AdminSeeder extends Seeder
                 'vaiTro' => 'admin',
                 'ngayDangKy' => now()->toDateString(),
                 'trangThai' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]
         );
+
+        $this->command->info('Tài khoản admin đã sẵn sàng.');
     }
 }
