@@ -273,13 +273,6 @@ Dự án được phát triển qua 2 giai đoạn:
 - Business logic: flow mượn/trả/phạt/đặt chỗ
 - Trade-offs: những gì simplified cho scope internship
 
----
 
-## Liên hệ
-
-- **Email:** [ngocchanvupham@gmail.com]
-- **GitHub:** [PHAMNGOCCHANVU]
-
----
 
 
